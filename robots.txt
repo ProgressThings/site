@@ -1,4 +1,3 @@
 User-agent: *
 Allow: /
-
-Sitemap: https://progressthings.com/sitemap.xml
+Sitemap: https://www.progressthings.com/sitemap.xml

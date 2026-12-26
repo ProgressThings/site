@@ -1,629 +1,138 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Découvrez nos produits innovants : ProgiCheck et Binance Ultra Bot — des solutions numériques conçues par Progress Things." />
-    <title>Nos Produits - Progress Things</title>
-    <link rel="icon" href="/favicon.ico">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
-
-    <style>
-        .products-page {
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            padding-top: 72px;
-        }
-
-        .tabs-bar {
-            position: sticky;
-            top: 72px;
-            z-index: 100;
-            background: rgba(10, 14, 23, 0.92);
-            backdrop-filter: blur(20px);
-            border-bottom: 1px solid var(--border-color);
-            padding: 0 5%;
-            display: flex;
-            gap: 0;
-            align-items: flex-end;
-        }
-
-        .tab-btn {
-            position: relative;
-            padding: 18px 28px;
-            background: none;
-            border: none;
-            color: var(--gray-500);
-            font-family: 'Inter', sans-serif;
-            font-size: 0.9rem;
-            font-weight: 500;
-            cursor: pointer;
-            transition: color 0.3s ease;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            white-space: nowrap;
-            border-bottom: 2px solid transparent;
-            margin-bottom: -1px;
-        }
-        .tab-btn:hover { color: var(--white); }
-
-        .tab-btn.active { color: var(--white); }
-        .tab-btn.active.blue { border-bottom-color: var(--primary); }
-        .tab-btn.active.btc  { border-bottom-color: #F7931A; }
-
-        .tab-btn::after {
-            content: '';
-            position: absolute;
-            bottom: -1px; left: 0; right: 0;
-            height: 2px;
-            transform: scaleX(0);
-            transition: transform 0.3s ease;
-        }
-        .tab-btn.blue::after { background: var(--gradient-primary); }
-        .tab-btn.btc::after  { background: linear-gradient(90deg, #F7931A, #FFD700); }
-        .tab-btn:hover::after { transform: scaleX(1); }
-        .tab-btn.active::after { transform: scaleX(1); }
-
-        .tab-icon {
-            width: 28px; height: 28px;
-            border-radius: 7px;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 0.9rem;
-            flex-shrink: 0;
-            transition: all 0.3s ease;
-        }
-        .tab-btn.blue .tab-icon { background: rgba(0,102,255,0.1); }
-        .tab-btn.btc  .tab-icon { background: rgba(247,147,26,0.1); }
-        .tab-btn.active.blue .tab-icon { background: var(--primary); }
-        .tab-btn.active.btc  .tab-icon { background: #F7931A; }
-
-        .tab-label { line-height: 1; }
-        .tab-sub {
-            font-size: 0.72rem;
-            color: var(--gray-600);
-            display: block;
-            margin-top: 2px;
-            font-weight: 400;
-        }
-        .tab-btn.active .tab-sub { color: var(--gray-400); }
-
-        .products-viewport {
-            flex: 1;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .product-panel {
-            position: absolute;
-            inset: 0;
-            opacity: 0;
-            pointer-events: none;
-            overflow-y: auto;
-            transform: translateY(18px);
-            transition: opacity 0.55s cubic-bezier(0.4,0,0.2,1),
-                        transform 0.55s cubic-bezier(0.4,0,0.2,1);
-        }
-        .product-panel.active {
-            opacity: 1;
-            pointer-events: all;
-            transform: translateY(0);
-            position: relative;
-        }
-
-        .prod-hero {
-            min-height: calc(100vh - 72px - 60px);
-            display: flex;
-            align-items: center;
-            padding: 5rem 5% 3rem;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .prod-hero-inner {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 5rem;
-            align-items: center;
-            max-width: 1200px;
-            margin: 0 auto;
-            width: 100%;
-            position: relative; z-index: 1;
-        }
-
-        .prod-glow {
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-        }
-        .prod-glow.blue {
-            background: radial-gradient(ellipse 60% 55% at 65% 50%, rgba(0,102,255,0.09) 0%, transparent 65%);
-        }
-        .prod-glow.btc {
-            background: radial-gradient(ellipse 60% 55% at 65% 50%, rgba(247,147,26,0.08) 0%, transparent 65%);
-        }
-
-        .prod-text .section-tag { margin-bottom: 1.5rem; display: inline-flex; }
-        .prod-text .section-tag-btc {
-            display: inline-flex; align-items: center; gap: 0.5rem;
-            padding: 0.5rem 1.25rem;
-            background: rgba(247,147,26,0.1);
-            border: 1px solid rgba(247,147,26,0.25);
-            border-radius: var(--radius-full);
-            font-size: 0.8rem; color: #F7931A;
-            font-weight: 500; text-transform: uppercase; letter-spacing: 1.5px;
-            margin-bottom: 1.5rem;
-        }
-        .prod-text h1 {
-            font-size: clamp(2.4rem, 4.5vw, 3.4rem);
-            line-height: 1.1; margin-bottom: 1.3rem;
-        }
-        .prod-text p {
-            font-size: 1.05rem; color: var(--gray-400);
-            line-height: 1.75; max-width: 490px; margin-bottom: 2.5rem;
-        }
-
-        .btc-text {
-            background: linear-gradient(135deg, #F7931A, #FFD700);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .mockup-blue {
-            background: rgba(13,17,23,0.75);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-lg);
-            backdrop-filter: blur(24px);
-            box-shadow: 0 32px 64px -20px rgba(0,0,0,0.6), 0 0 40px rgba(0,102,255,0.07);
-            overflow: hidden;
-            animation: floatCard 6s ease-in-out infinite;
-        }
-
-        .mockup-btc {
-            background: rgba(5,5,5,0.9);
-            border: 1px solid rgba(247,147,26,0.16);
-            border-radius: var(--radius-lg);
-            box-shadow: 0 32px 64px -20px rgba(0,0,0,0.7), 0 0 40px rgba(247,147,26,0.08);
-            overflow: hidden;
-            animation: floatCard 6s ease-in-out infinite 0.5s;
-        }
-
-        .mock-bar {
-            padding: 11px 16px;
-            display: flex; align-items: center; gap: 7px;
-        }
-        .mockup-blue .mock-bar { background: rgba(255,255,255,0.04); border-bottom: 1px solid rgba(255,255,255,0.05); }
-        .mockup-btc  .mock-bar { background: rgba(247,147,26,0.05); border-bottom: 1px solid rgba(247,147,26,0.09); }
-
-        .mdot { width: 10px; height: 10px; border-radius: 50%; }
-        .mock-lbl { margin: 0 auto; font-size: 0.7rem; letter-spacing: 1px; }
-        .mockup-blue .mock-lbl { color: rgba(255,255,255,0.2); }
-        .mockup-btc  .mock-lbl { color: rgba(247,147,26,0.45); font-family: monospace; }
-
-        .mock-body { padding: 22px; display: flex; flex-direction: column; gap: 13px; }
-        .f-row { display: flex; gap: 12px; }
-        .f-blk { flex:1; height:68px; border-radius:10px; }
-        .fb1 { background: linear-gradient(45deg, rgba(0,102,255,0.2), rgba(0,212,170,0.32)); }
-        .fb2 { background: linear-gradient(45deg, rgba(108,92,231,0.18), rgba(0,102,255,0.22)); }
-        .f-item {
-            display:flex; align-items:center; gap:12px;
-            padding:11px 13px;
-            background:rgba(255,255,255,0.03);
-            border-radius:var(--radius-sm);
-        }
-        .f-ico  { width:30px;height:30px;border-radius:7px;background:rgba(255,255,255,0.07);display:flex;align-items:center;justify-content:center;flex-shrink:0; }
-        .f-line { height:7px;background:rgba(255,255,255,0.08);border-radius:4px;flex:1; }
-        .f-ok   { width:17px;height:17px;border-radius:50%;background:rgba(39,201,63,0.15);border:2px solid #27c93f;flex-shrink:0; }
-
-        .terminal {
-            padding: 18px 20px;
-            font-family: 'Courier New', monospace;
-            font-size: 0.76rem; line-height: 1.9;
-            display: flex; flex-direction: column; gap: 1px;
-        }
-        .t-d { color: rgba(255,255,255,0.2); }
-        .t-m { color: rgba(255,255,255,0.42); }
-        .t-b { color: #00C853; font-weight:700; }
-        .t-o { color: #F7931A; }
-        .t-g { color: #FFD700; font-weight:600; }
-
-        @keyframes floatCard {
-            0%,100% { transform: translateY(0); }
-            50%      { transform: translateY(-13px); }
-        }
-
-        .prod-features {
-            padding: 0 5% 6rem;
-            position: relative; z-index: 1;
-        }
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 1.5rem;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-        .feat-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-lg);
-            padding: 2rem;
-            position: relative; overflow: hidden;
-            transition: var(--transition-base);
-        }
-        .feat-card:hover { transform: translateY(-6px); }
-        .feat-card.blue:hover { border-color: rgba(0,102,255,0.3); box-shadow: 0 20px 40px rgba(0,102,255,0.08); }
-        .feat-card.btc:hover  { border-color: rgba(247,147,26,0.3); box-shadow: 0 20px 40px rgba(247,147,26,0.08); }
-
-        .feat-card::before {
-            content:''; position:absolute; top:0;left:0;right:0; height:2px;
-            transform: scaleX(0); transition: transform 0.3s ease;
-        }
-        .feat-card.blue::before { background: var(--gradient-primary); }
-        .feat-card.btc::before  { background: linear-gradient(90deg,#F7931A,#FFD700); }
-        .feat-card:hover::before { transform: scaleX(1); }
-
-        .feat-icon-box {
-            width:50px; height:50px; border-radius:var(--radius-md);
-            display:flex; align-items:center; justify-content:center;
-            margin-bottom:1.3rem; transition: var(--transition-base);
-        }
-        .feat-icon-box.blue { background: rgba(0,102,255,0.1); }
-        .feat-icon-box.btc  { background: rgba(247,147,26,0.1); }
-        .feat-card:hover .feat-icon-box.blue { background: var(--primary); box-shadow: 0 8px 24px rgba(0,102,255,0.3); }
-        .feat-card:hover .feat-icon-box.btc  { background: #F7931A; box-shadow: 0 8px 24px rgba(247,147,26,0.3); }
-        .feat-icon-box svg { width:22px;height:22px;fill:none;stroke-width:1.5;transition:var(--transition-base); }
-        .feat-icon-box.blue svg { stroke: var(--primary-light); }
-        .feat-icon-box.btc  svg { stroke: #F7931A; }
-        .feat-card:hover .feat-icon-box svg { stroke: #fff; }
-        .feat-card h3 { font-size:1.05rem;font-weight:600;margin-bottom:0.6rem;font-family:'Inter',sans-serif; }
-        .feat-card p  { color:var(--gray-500);font-size:0.88rem;line-height:1.65; }
-
-        .prod-panel-tag,
-        .prod-panel-title,
-        .prod-panel-desc,
-        .prod-panel-cta,
-        .prod-panel-mockup,
-        .feat-card {
-            opacity: 0;
-            transform: translateY(20px);
-            transition: opacity 0.5s ease, transform 0.5s ease;
-        }
-        .product-panel.active .prod-panel-tag   { opacity:1;transform:none;transition-delay:0.05s; }
-        .product-panel.active .prod-panel-title { opacity:1;transform:none;transition-delay:0.15s; }
-        .product-panel.active .prod-panel-desc  { opacity:1;transform:none;transition-delay:0.25s; }
-        .product-panel.active .prod-panel-cta   { opacity:1;transform:none;transition-delay:0.35s; }
-        .product-panel.active .prod-panel-mockup{ opacity:1;transform:none;transition-delay:0.2s; }
-        .product-panel.active .feat-card        { opacity:1;transform:none; }
-        .product-panel.active .feat-card:nth-child(1) { transition-delay:0.4s; }
-        .product-panel.active .feat-card:nth-child(2) { transition-delay:0.5s; }
-        .product-panel.active .feat-card:nth-child(3) { transition-delay:0.6s; }
-
-        @media (max-width: 1024px) {
-            .prod-hero-inner { grid-template-columns: 1fr; gap: 3rem; text-align: center; }
-            .prod-text p { max-width: 100%; }
-            .features-grid { grid-template-columns: repeat(2,1fr); }
-        }
-        @media (max-width: 680px) {
-            .features-grid { grid-template-columns: 1fr; }
-            .tab-btn { padding: 14px 16px; font-size: 0.82rem; }
-            .tab-sub { display: none; }
-            .prod-hero { padding: 3rem 5% 2rem; min-height: auto; }
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProgiCheck et outils numériques | Progress Things</title>
+<meta name="description" content="ProgiCheck accompagne les TPE et PME dans leur diagnostic de maturité numérique. Onze domaines, recommandations et rapport de synthèse.">
+<meta name="theme-color" content="#061328">
+<link rel="canonical" href="https://www.progressthings.com/produits.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Progress Things">
+<meta property="og:url" content="https://www.progressthings.com/produits.html">
+<meta property="og:title" content="ProgiCheck et outils numériques | Progress Things">
+<meta property="og:description" content="ProgiCheck accompagne les TPE et PME dans leur diagnostic de maturité numérique. Onze domaines, recommandations et rapport de synthèse.">
+<meta property="og:image" content="https://www.progressthings.com/logo_white_background.jpg">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://www.progressthings.com/#company", "name": "Progress Things", "legalName": "Progress Things SARL", "foundingDate": "2024", "url": "https://www.progressthings.com/", "logo": "https://www.progressthings.com/logo_white_background.jpg", "email": "center@progressthings.com", "address": {"@type": "PostalAddress", "addressLocality": "Ouagadougou", "addressCountry": "BF", "postOfficeBoxNumber": "09 BP 1719"}, "sameAs": ["https://web.facebook.com/profile.php?id=61580624773247", "https://www.linkedin.com/in/progress-things-ab9990346/", "https://x.com/progress_things"]}, {"@type": "WebPage", "name": "ProgiCheck et outils numériques | Progress Things", "description": "ProgiCheck accompagne les TPE et PME dans leur diagnostic de maturité numérique. Onze domaines, recommandations et rapport de synthèse.", "url": "https://www.progressthings.com/produits.html", "inLanguage": "fr", "publisher": {"@id": "https://www.progressthings.com/#company"}}]}</script>
+<script defer src="app.js"></script>
 </head>
 <body>
-    <div class="bg-grid"></div>
-    <div class="bg-glow bg-glow-1"></div>
-    <div class="bg-glow bg-glow-2"></div>
-
-    <!-- NAVBAR -->
-    <nav class="navbar" id="navbar">
-        <a href="index.html" class="nav-logo">
-            <img src="white_logo_transparent_background.png" alt="Progress Things">
-        </a>
-        <ul class="nav-menu" id="navMenu">
-            <li><a href="index.html" class="nav-link">Accueil</a></li>
-            <li><a href="services.html" class="nav-link">Services</a></li>
-            <li class="nav-dropdown">
-                <a href="#" class="nav-link nav-dropdown-toggle">
-                    Support IT
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-                </a>
-                <div class="nav-dropdown-menu">
-                    <a href="tarifs.html#abonnement">Abonnement</a>
-                    <a href="tarifs.html#demande">À la demande</a>
-                    <a href="m365.html">M365 International</a>
-                </div>
-            </li>
-            <li><a href="produits.html" class="nav-link active">Produits</a></li>
-            <li><a href="partenaires.html" class="nav-link">Partenaires</a></li>
-            <li><a href="apropos.html" class="nav-link">À propos</a></li>
-        </ul>
-        <a href="contact.html" class="nav-cta desktop">Nous contacter</a>
-        <div class="nav-toggle" id="navToggle">
-            <span></span><span></span><span></span>
-        </div>
-    </nav>
-
-    <div class="products-page">
-
-        <!-- BARRE D'ONGLETS -->
-        <div class="tabs-bar">
-            <button class="tab-btn blue active" onclick="switchTab('progicheck', this)">
-                <div class="tab-icon"> </div>
-                <div class="tab-label">
-                    ProgiCheck
-                    <span class="tab-sub">Gestion & Conformité</span>
-                </div>
-            </button>
-            <button class="tab-btn btc" onclick="switchTab('ultrabot', this)">
-                <div class="tab-icon">₿</div>
-                <div class="tab-label">
-                    Binance Ultra Bot
-                    <span class="tab-sub">Trading Automatisé</span>
-                </div>
-            </button>
-        </div>
-
-        <!-- VIEWPORT -->
-        <div class="products-viewport">
-
-            <!-- PANNEAU 1 : PROGICHECK -->
-            <div class="product-panel active" id="panel-progicheck">
-                <div class="prod-hero">
-                    <div class="prod-glow blue"></div>
-                    <div class="prod-hero-inner">
-                        <div class="prod-text">
-                            <div class="prod-panel-tag">
-                                <span class="section-tag">Logiciel Propriétaire</span>
-                            </div>
-                            <h1 class="prod-panel-title">
-                                Pilotez votre conformité avec <span class="gradient-text">ProgiCheck</span>
-                            </h1>
-                            <p class="prod-panel-desc">
-                                L'écosystème intelligent qui centralise vos opérations, automatise vos audits et sécurise vos décisions stratégiques en temps réel.
-                            </p>
-                            <div class="prod-panel-cta">
-                                <a href="https://progicheck.progressthings.com" target="_blank" class="btn btn-primary btn-lg">
-                                    Accéder à la plateforme
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                                </a>
-                            </div>
-                        </div>
-                        <div class="prod-panel-mockup">
-                            <div class="mockup-blue">
-                                <div class="mock-bar">
-                                    <div class="mdot" style="background:#ff5f56;"></div>
-                                    <div class="mdot" style="background:#ffbd2e;"></div>
-                                    <div class="mdot" style="background:#27c93f;"></div>
-                                    <span class="mock-lbl">ProgiCheck — Dashboard</span>
-                                </div>
-                                <div class="mock-body">
-                                    <div class="f-row">
-                                        <div class="f-blk fb1"></div>
-                                        <div class="f-blk fb2"></div>
-                                    </div>
-                                    <div class="f-item">
-                                        <div class="f-ico" style="color:#0066FF;">
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-                                        </div>
-                                        <div class="f-line"></div>
-                                        <div class="f-ok"></div>
-                                    </div>
-                                    <div class="f-item">
-                                        <div class="f-ico" style="color:#00D4AA;">
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                                        </div>
-                                        <div class="f-line" style="width:62%;"></div>
-                                    </div>
-                                    <div class="f-item">
-                                        <div class="f-ico" style="color:#6C5CE7;">
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                                        </div>
-                                        <div class="f-line" style="width:78%;"></div>
-                                        <div class="f-ok"></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="prod-features">
-                    <div class="features-grid">
-                        <div class="feat-card blue">
-                            <div class="feat-icon-box blue">
-                                <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                            </div>
-                            <h3>Sécurité Maximale</h3>
-                            <p>Données chiffrées et hébergées sur une infrastructure cloud hautement disponible, accessible de partout.</p>
-                        </div>
-                        <div class="feat-card blue">
-                            <div class="feat-icon-box blue">
-                                <svg viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
-                            </div>
-                            <h3>Tableaux de Bord</h3>
-                            <p>Visualisez vos KPIs en un coup d'œil. Indicateurs, alertes et suivi de performance centralisés.</p>
-                        </div>
-                        <div class="feat-card blue">
-                            <div class="feat-icon-box blue">
-                                <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                            </div>
-                            <h3>Traçabilité Totale</h3>
-                            <p>Historique complet de toutes les actions pour garantir votre conformité réglementaire et vos audits.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- PANNEAU 2 : BINANCE ULTRA BOT -->
-            <div class="product-panel" id="panel-ultrabot">
-                <div class="prod-hero">
-                    <div class="prod-glow btc"></div>
-                    <div class="prod-hero-inner">
-                        <div class="prod-text">
-                            <div class="prod-panel-tag">
-                                <span class="section-tag-btc">₿ Robot de Trading</span>
-                            </div>
-                            <h1 class="prod-panel-title">
-                                Automatisez votre crypto avec <span class="btc-text">Binance Ultra Bot</span>
-                            </h1>
-                            <p class="prod-panel-desc">
-                                Un robot Python qui analyse les cryptos 24h/24 sur Binance avec 4 stratégies combinées — RSI, MACD, Bollinger, EMA — et envoie des alertes Telegram en temps réel.
-                            </p>
-                            <div class="prod-panel-cta">
-                                <a href="https://bot.progressthings.com" target="_blank" class="btn btn-lg" style="background:linear-gradient(135deg,#F7931A,#FFD700);color:#000;border-radius:var(--radius-sm);box-shadow:0 0 22px rgba(247,147,26,0.28);font-weight:700;">
-                                    Découvrir le bot
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="18"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                                </a>
-                            </div>
-                        </div>
-                        <div class="prod-panel-mockup">
-                            <div class="mockup-btc">
-                                <div class="mock-bar">
-                                    <div class="mdot" style="background:#ff5f56;"></div>
-                                    <div class="mdot" style="background:#ffbd2e;"></div>
-                                    <div class="mdot" style="background:#27c93f;"></div>
-                                    <span class="mock-lbl">BINANCE ULTRA BOT v3.0 — LIVE</span>
-                                </div>
-                                <div class="terminal">
-                                    <span class="t-d">[ 14:32:07 ]  CYCLE #247 — Analyse...</span>
-                                    <span class="t-m">  BTC/USDT  RSI:38  MACD:↑  Score: 0.71</span>
-                                    <span class="t-b">  ▶ SIGNAL BUY  BTCUSDT @ 67,842 USDT</span>
-                                    <span class="t-o">    SL: -2.0%  TP: +4.0%  Capital: 1.5%</span>
-                                    <span class="t-d">  ────────────────────────────────────</span>
-                                    <span class="t-m">  ETH/USDT  Score: 0.31 → HOLD</span>
-                                    <span class="t-d">  ────────────────────────────────────</span>
-                                    <span class="t-g">  ✅ TAKE PROFIT  ETH/USDT  +4.2%</span>
-                                    <span class="t-d">  📱 Alerte Telegram envoyée</span>
-                                    <span class="t-d">[ 14:47:07 ]  CYCLE #248...</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="prod-features">
-                    <div class="features-grid">
-                        <div class="feat-card btc">
-                            <div class="feat-icon-box btc">
-                                <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-                            </div>
-                            <h3>4 Stratégies Combinées</h3>
-                            <p>RSI + MACD, Bollinger Bands, EMA Crossover et Volume Profile — toutes pondérées pour un score de décision optimal.</p>
-                        </div>
-                        <div class="feat-card btc">
-                            <div class="feat-icon-box btc">
-                                <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                            </div>
-                            <h3>Gestion du Risque Auto</h3>
-                            <p>Stop Loss, Take Profit et Trailing Stop configurables. Arrêt automatique si la perte dépasse votre seuil quotidien.</p>
-                        </div>
-                        <div class="feat-card btc">
-                            <div class="feat-icon-box btc">
-                                <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                            </div>
-                            <h3>Alertes Telegram</h3>
-                            <p>Notification instantanée à chaque trade ouvert ou fermé. Résumé horaire du portfolio sur votre téléphone.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-        </div><!-- /viewport -->
-
-        <!-- FOOTER -->
-        <footer class="footer">
-            <div class="footer-grid">
-                <div class="footer-brand">
-                    <img src="white_logo_transparent_background.png" alt="Progress Things">
-                    <p>Votre partenaire technologique de confiance au Burkina Faso. Solutions numériques innovantes pour PME et grandes entreprises.</p>
-                    <div class="footer-social">
-                        <a href="https://web.facebook.com/profile.php?id=61580624773247" target="_blank">
-                            <svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
-                        </a>
-                        <a href="https://www.linkedin.com/in/progress-things-ab9990346/" target="_blank">
-                            <svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
-                        </a>
-                        <a href="https://x.com/progress_things" target="_blank">
-                            <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-                        </a>
-                    </div>
-                </div>
-                <div class="footer-column">
-                    <h4>Services</h4>
-                    <ul>
-                        <li><a href="services.html">Support IT</a></li>
-                        <li><a href="services.html#securite">Cybersécurité</a></li>
-                        <li><a href="m365.html">Microsoft 365</a></li>
-                        <li><a href="services.html#audit">Audit & Conseil</a></li>
-                    </ul>
-                </div>
-                <div class="footer-column">
-                    <h4>Entreprise</h4>
-                    <ul>
-                        <li><a href="apropos.html">À propos</a></li>
-                        <li><a href="partenaires.html">Partenaires</a></li>
-                        <li><a href="produits.html">Nos Produits</a></li>
-                        <li><a href="contact.html">Contact</a></li>
-                    </ul>
-                </div>
-                <div class="footer-column">
-                    <h4>Contact</h4>
-                    <ul>
-                        <li>Ouagadougou, Burkina Faso</li>
-                        <li>09 BP 1719 Ouagadougou 09</li>
-                    </ul>
-                </div>
-            </div>
-            <div class="footer-bottom">
-                <p>© 2026 Progress Things. Tous droits réservés. Let's do it together.</p>
-            </div>
-        </footer>
-
-    </div><!-- /products-page -->
-
-    <script>
-        const navToggle = document.getElementById('navToggle');
-        const navMenu   = document.getElementById('navMenu');
-        navToggle.addEventListener('click', () => {
-            navMenu.classList.toggle('active');
-            navToggle.classList.toggle('active');
-        });
-        document.querySelectorAll('.nav-link').forEach(l => l.addEventListener('click', () => {
-            navMenu.classList.remove('active');
-            navToggle.classList.remove('active');
-        }));
-        window.addEventListener('scroll', () =>
-            document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50)
-        );
-
-        function switchTab(id, btn) {
-            document.querySelectorAll('.product-panel').forEach(p => p.classList.remove('active'));
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-            document.getElementById('panel-' + id).classList.add('active');
-            btn.classList.add('active');
-            window.scrollTo({ top: document.querySelector('.tabs-bar').offsetTop - 72, behavior: 'smooth' });
-        }
-        window.switchTab = switchTab;
-    </script>
-
-    <!-- 3CX Live Chat -->
-    <call-us-selector
-        phonesystem-url="https://1745.3cx.cloud"
-        party="LiveChat430671"
-        style="position:fixed; z-index: 999999; right: 20px; bottom: 20px;"
-        animation-style="reflection"
-        minimized-style="bubbleright"
-        lang="fr"
-        greeting-visibility="show"
-        greeting-offline-visibility="show"
-        chat-delay="2000"
-        allow-call="true"
-        authentication="both">
-    </call-us-selector>
-    <script defer src="https://downloads-global.3cx.com/downloads/livechatandtalk/v1/callus.js" id="tcx-callus-js" charset="utf-8"></script>
-
-</body>
-</html>
+<a class="skip" href="#main">Aller au contenu</a>
+<header>
+<div class="wrap bar">
+<a class="brand" href="index.html"><img src="white_logo_transparent_background.png" width="3400" height="3252" alt="Progress Things"></a>
+<button id="navToggle" type="button" aria-controls="navMenu" aria-expanded="false">Menu <svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h20M2 12h20M2 18h20"/></svg></button>
+<nav aria-label="Navigation principale" id="navMenu">
+<a href="services.html">Services</a>
+<a href="licences.html">Licences</a>
+<a href="tarifs.html">Support IT</a>
+<a href="m365.html">M365 International</a>
+<a href="produits.html#panel-progicheck">ProgiCheck</a>
+<a href="apropos.html">À propos</a>
+<a class="btn mini" href="contact.html">Nous contacter<svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+</nav>
+</div>
+</header>
+<main id="main">
+<section id="panel-progicheck" class="block dark banner">
+<div class="wrap"><span class="k">Nos produits</span>
+<h1>ProgiCheck</h1>
+<p>Évaluez la maturité numérique de votre entreprise, de la sauvegarde de vos fichiers à la continuité de votre activité en cas de coupure.</p>
+<div class="actions">
+<a class="btn" href="https://progicheck.progressthings.com/">Découvrir le diagnostic gratuit<svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+<a class="btn ghost" href="contact.html?offre=progicheck">Être accompagné<svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+</div>
+</div>
+</section>
+<section class="block ">
+<div class="wrap">
+<div class="intro"><span class="k">Le diagnostic en pratique</span>
+<h2>Comment fonctionne ProgiCheck ?</h2>
+</div>
+<div class="grid g3">
+<article class="card">
+<div class="symbol"><svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4H4v17h16V4h-3M8 2h8v4H8ZM8 12l3 3 5-5"/></svg>
+</div>
+<h3>Répondez au questionnaire</h3>
+<p>Passez en revue 11 domaines, dont la gestion des comptes, les sauvegardes, la sécurité des locaux et la connexion Internet.</p>
+</article>
+<article class="card">
+<div class="symbol"><svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2Q17 5 21 5v6q0 7-9 11-9-4-9-11V5q5 0 9-3ZM8 11l3 3 5-5"/></svg>
+</div>
+<h3>Consultez vos résultats</h3>
+<p>Repérez les domaines les plus fragiles. Par exemple, si vos fichiers sont sauvegardés mais que leur restauration n’a jamais été testée, programmez un essai sur une copie.</p>
+</article>
+<article class="card">
+<div class="symbol"><svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h20v13H2Zm10 13v4m-5 0h10"/></svg>
+</div>
+<h3>Préparez vos actions</h3>
+<p>Commencez par les priorités du bilan gratuit en ligne. Pour partager un rapport PDF avec votre équipe, choisissez Standard ou une formule avec accompagnement.</p>
+</article>
+</div>
+</div>
+</section>
+<section class="block" style="padding-top:0">
+<div class="wrap">
+<div class="intro"><span class="k">Formules ProgiCheck</span>
+<h2>Quel niveau d’accompagnement choisir ?</h2></div>
+<div class="grid g2">
+<article class="card"><h3>Gratuit · 0 FCFA</h3><p>Pour un premier bilan. Consultez votre score et vos priorités en ligne.</p>
+<a class="link" href="https://progicheck.progressthings.com/">Commencer le diagnostic →</a></article>
+<article class="card"><h3>Standard · 100 000 FCFA</h3><p>Pour prioriser les actions des 90 premiers jours et planifier les douze mois à venir. Téléchargez le rapport PDF et simulez le coût de vos actions.</p>
+<a class="link" href="contact.html?offre=progicheck-standard">Demander une licence →</a></article>
+<article class="card"><h3>Pro · 500 000 FCFA</h3><p>Pour cadrer votre budget avec un expert. L’étude précise les équipements à prévoir et estime les dépenses.</p>
+<a class="link" href="contact.html?offre=progicheck-pro">Présenter mon projet →</a></article>
+<article class="card"><h3>Pro+ · 800 000 FCFA</h3><p>Pour préparer le déploiement. Votre équipe dispose aussi d’un plan d’architecture et de consignes de configuration.</p>
+<a class="link" href="contact.html?offre=progicheck-proplus">Échanger avec un conseiller →</a></article>
+</div></div></section>
+<section class="block tint">
+<div class="wrap">
+<div class="intro"><span class="k">Autre outil</span>
+<h2>Automatisation</h2>
+</div>
+<article class="card" id="panel-ultrabot">
+<div class="symbol"><svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h20v13H2Zm10 13v4m-5 0h10"/></svg>
+</div>
+<h3>Binance Ultra Bot</h3>
+<p>Outil Python de trading automatisé avec indicateurs techniques et alertes Telegram. Le trading comporte un risque de perte en capital. Aucun résultat n’est garanti.</p>
+<a class="link" href="https://bot.progressthings.com">Consulter le projet<svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+</article>
+</div>
+</section>
+</main>
+<footer>
+<div class="wrap">
+<div class="foot">
+<div>
+<a class="brand" href="index.html"><img src="white_logo_transparent_background.png" width="3400" height="3252" alt="Progress Things"></a>
+<p>Ouagadougou, Burkina Faso<br>09 BP 1719 Ouagadougou 09</p>
+<a href="mailto:center@progressthings.com">center@progressthings.com</a>
+</div>
+<div><strong>Solutions</strong>
+<a href="services.html">Services</a>
+<a href="tarifs.html">Support IT</a>
+<a href="licences.html">Microsoft 365 &amp; ESET</a>
+<a href="produits.html#panel-progicheck">ProgiCheck</a>
+<a href="m365-en.html">International helpdesk</a>
+</div>
+<div><strong>Entreprise</strong>
+<a href="apropos.html">À propos</a>
+<a href="produits.html" aria-current="page">Produits</a>
+<a href="partenaires.html">Partenaires</a>
+<a href="contact.html">Contact</a>
+</div>
+<div><strong>Réseaux sociaux</strong>
+<a href="https://web.facebook.com/profile.php?id=61580624773247">Facebook</a>
+<a href="https://www.linkedin.com/in/progress-things-ab9990346/">LinkedIn</a>
+<a href="https://x.com/progress_things">X</a>
+</div>
+</div>
+<small>© 2026 Progress Things SARL · Tous droits réservés.</small>
+</div>
+</footer>
+<call-us-selector phonesystem-url="https://1745.3cx.cloud" party="LiveChat430671" style="position:fixed;z-index:9999;right:18px;bottom:18px" animation-style="reflection" minimized-style="bubbleright" lang="fr" greeting-visibility="show" greeting-offline-visibility="show" chat-delay="2000" allow-call="true" authentication="both"></call-us-selector>
+<script defer src="https://downloads-global.3cx.com/downloads/livechatandtalk/v1/callus.js" id="tcx-callus-js" charset="utf-8"></script>
+</body></html>

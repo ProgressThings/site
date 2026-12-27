@@ -16,6 +16,8 @@
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="favicon.png">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="audit.css">
+<script defer src="audit.js"></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://www.progressthings.com/#company", "name": "Progress Things", "legalName": "Progress Things SARL", "foundingDate": "2024", "url": "https://www.progressthings.com/", "logo": "https://www.progressthings.com/logo_white_background.jpg", "email": "center@progressthings.com", "address": {"@type": "PostalAddress", "addressLocality": "Ouagadougou", "addressCountry": "BF", "postOfficeBoxNumber": "09 BP 1719"}, "sameAs": ["https://web.facebook.com/profile.php?id=61580624773247", "https://www.linkedin.com/in/progress-things-ab9990346/", "https://x.com/progress_things"]}, {"@type": "WebPage", "name": "ProgiCheck et outils numériques | Progress Things", "description": "ProgiCheck accompagne les TPE et PME dans leur diagnostic de maturité numérique. Onze domaines, recommandations et rapport de synthèse.", "url": "https://www.progressthings.com/produits.html", "inLanguage": "fr", "publisher": {"@id": "https://www.progressthings.com/#company"}}]}</script>
 <script defer src="app.js"></script>
 </head>
@@ -38,13 +40,56 @@
 </header>
 <main id="main">
 <section id="panel-progicheck" class="block dark banner">
-<div class="wrap"><span class="k">Nos produits</span>
+<div class="wrap audit-layout">
+<div class="audit-copy"><span class="k">Autoévaluation informatique</span>
 <h1>ProgiCheck</h1>
-<p>Évaluez la maturité numérique de votre entreprise, de la sauvegarde de vos fichiers à la continuité de votre activité en cas de coupure.</p>
+<p>Que se passe-t-il si un fichier disparaît ou si Internet se coupe ? Explorez 100 points de contrôle dans 11 domaines et repartez avec une liste d’actions adaptée à vos réponses.</p>
 <div class="actions">
-<a class="btn" href="https://progicheck.progressthings.com/">Découvrir le diagnostic gratuit<svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+<a class="btn" href="https://progicheck.progressthings.com/">Diagnostic gratuit complet<svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
 <a class="btn ghost" href="contact.html?offre=progicheck">Être accompagné<svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
 </div>
+</div>
+<section id="audit-visuel" hidden aria-label="Autoévaluation en 100 contrôles">
+  <div class="av-head">
+    <span class="av-title"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="18" rx="3"/><rect x="8" y="2" width="8" height="5" rx="2" fill="white"/><path d="m8 14 3 3 5-6"/></svg> Mon audit express</span>
+    <span id="av-count"></span>
+  </div>
+  <progress id="av-progress" max="100" value="0" aria-label="Contrôles renseignés"></progress>
+  <div id="av-test">
+    <div class="av-bar">
+      <select id="av-section" aria-label="Choisir le domaine"></select>
+      <button type="button" id="av-browse" aria-expanded="false" aria-controls="av-map"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/><rect x="2" y="12" width="6" height="6" rx="1"/><rect x="12" y="12" width="6" height="6" rx="1"/></svg> Les 100</button>
+    </div>
+    <div id="av-map" hidden></div>
+    <div id="av-prompt" aria-live="polite" aria-atomic="true">
+      <div id="av-number"></div>
+      <h2 id="av-question"></h2>
+      <p id="av-advice"></p>
+    </div>
+    <div id="av-answers" role="group" aria-labelledby="av-question">
+      <button type="button" data-answer="yes"><span aria-hidden="true">✓</span> Oui</button>
+      <button type="button" data-answer="no"><span aria-hidden="true">×</span> Non</button>
+      <button type="button" data-answer="check"><span aria-hidden="true">?</span> À vérifier</button>
+    </div>
+    <div class="av-nav">
+      <button type="button" id="av-prev" aria-label="Contrôle précédent">←</button>
+      <button type="button" id="av-report">Voir mon bilan</button>
+      <button type="button" id="av-next" aria-label="Contrôle suivant">→</button>
+    </div>
+  </div>
+  <div id="av-results" hidden>
+    <h2 tabindex="-1" id="av-heading">Mon bilan</h2>
+    <div id="av-stats"></div>
+    <p id="av-note"></p>
+    <div id="av-list"></div>
+    <div class="av-tools">
+      <button type="button" id="av-return">Reprendre</button>
+      <button type="button" id="av-save">Télécharger (.txt)</button>
+      <button type="button" id="av-reset">Effacer</button>
+    </div>
+  </div>
+  <p class="av-caption">Vos réponses restent dans cette page et s’effacent à son rechargement. Aucun appareil n’est analysé.</p>
+</section>
 </div>
 </section>
 <section class="block ">
